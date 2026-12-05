@@ -191,6 +191,70 @@ def borrar_articulo(id):
 
     return jsonify({'deleted': True}), 200
 
+
+@app.route('/articulos/<string:id>', methods=['PUT'])
+def modificar_cuerpo(id):
+    if not request.json or \
+            not 'cuerpo' in request.json or \
+            request.json['cuerpo'] == '':
+        abort(400)
+
+    try:
+        conex = contextDB()
+        articulo = conex.articulo.find_one({'_id': id})
+    except Exception as expc:
+        print(expc)
+        abort(500)
+
+    if articulo is None:
+        abort(404)
+
+    try:
+        conex.articulo.update_one({'_id': id},
+                                  {'$set': {'cuerpo': request.json['cuerpo']}})
+    except Exception as expc:
+        print(expc)
+        abort(500)
+
+    return jsonify({'modified': True}), 200
+
+
+@app.route('/articulos/<string:id>/comentarios', methods=['POST'])
+def agregar_comentario(id):
+    if not request.json or \
+            not 'comentario' in request.json or \
+            not 'autor' in request.json:
+        abort(400)
+
+    if request.json['comentario'] == '' or \
+            request.json['autor'] == '':
+        abort(400)
+
+    try:
+        conex = contextDB()
+        articulo = conex.articulo.find_one({'_id': id})
+    except Exception as expc:
+        print(expc)
+        abort(500)
+
+    if articulo is None:
+        abort(404)
+
+    nuevo = {
+        'comentario': request.json['comentario'],
+        'autor': request.json['autor'],
+        'fecha': datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    }
+
+    try:
+        conex.articulo.update_one({'_id': id},
+                                  {'$push': {'comentarios': nuevo}})
+    except Exception as expc:
+        print(expc)
+        abort(500)
+
+    return jsonify({'comentario': nuevo}), 201
+
 if __name__ == '__main__':
     HOST = '0.0.0.0'
     PORT = 5000
