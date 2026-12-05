@@ -77,8 +77,6 @@ def server_error(error):
 # --------------------------------------------------
 # Create routes and article control functions
 # --------------------------------------------------
-# (aquí van sus rutas)
-
 @app.route('/acercade', methods=['GET'])
 def acerca_de():
     data = {
@@ -90,6 +88,34 @@ def acerca_de():
         }
     }
     return jsonify(data), 200
+
+@app.route('/articulos', methods=['GET'])
+def listar_articulos():
+    try:
+        conex = contextDB()
+        datos = conex.articulo.find().sort('fecha', -1)
+
+        lista = []
+        for collect in datos:
+            lista.append({
+                'id': collect['_id'],
+                'titulo': collect['titulo'],
+                'descripcion': collect['descripcion'],
+                'cuerpo': collect['cuerpo'],
+                'autor': collect['autor'],
+                'fecha': collect['fecha'],
+                'comentarios': collect['comentarios']
+            })
+    except Exception as expc:
+        print(expc)
+        abort(500)
+    return jsonify({'articulos': lista}), 200
+
+
+if __name__ == '__main__':
+    HOST = '0.0.0.0'
+    PORT = 5000
+    app.run(host=HOST, port=PORT, debug=True)
 
 
 if __name__ == '__main__':
