@@ -170,6 +170,27 @@ def obtener_articulo(id):
         'comentarios': articulo['comentarios']
     }}), 200
 
+
+@app.route('/articulos/<string:id>', methods=['DELETE'])
+def borrar_articulo(id):
+    try:
+        conex = contextDB()
+        articulo = conex.articulo.find_one({'_id': id})
+    except Exception as expc:
+        print(expc)
+        abort(500)
+
+    if articulo is None:
+        abort(404)
+
+    try:
+        conex.articulo.delete_one({'_id': id})
+    except Exception as expc:
+        print(expc)
+        abort(500)
+
+    return jsonify({'deleted': True}), 200
+
 if __name__ == '__main__':
     HOST = '0.0.0.0'
     PORT = 5000
