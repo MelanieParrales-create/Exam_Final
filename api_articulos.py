@@ -112,11 +112,63 @@ def listar_articulos():
     return jsonify({'articulos': lista}), 200
 
 
-if __name__ == '__main__':
-    HOST = '0.0.0.0'
-    PORT = 5000
-    app.run(host=HOST, port=PORT, debug=True)
 
+@app.route('/articulos', methods=['POST'])
+def crear_articulo():
+    if not request.json or \
+            not 'titulo' in request.json or \
+            not 'descripcion' in request.json or \
+            not 'cuerpo' in request.json or \
+            not 'autor' in request.json:
+        abort(400)
+
+    if request.json['titulo'] == '' or \
+            request.json['descripcion'] == '' or \
+            request.json['cuerpo'] == '' or \
+            request.json['autor'] == '':
+        abort(400)
+
+    doc = {
+        '_id': token(),
+        'titulo': request.json['titulo'],
+        'descripcion': request.json['descripcion'],
+        'cuerpo': request.json['cuerpo'],
+        'autor': request.json['autor'],
+        'fecha': datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        'comentarios': []
+    }
+
+    try:
+        conex = contextDB()
+        conex.articulo.insert_one(doc)
+    except Exception as expc:
+        print(expc)
+        abort(500)
+
+    return jsonify({'articulo': doc}), 201
+
+
+@app.route('/articulos/<string:id>', methods=['GET'])
+def obtener_articulo(id):
+    try:
+        conex = contextDB()
+        articulo = conex.articulo.find_one({'_id': id})
+    except Exception as expc:
+        print(expc)
+        abort(500)
+
+    if articulo is None:
+        abort(404)
+
+    return jsonify({'articulo': {
+        'id': articulo['_id'],
+        'titulo': articulo['titulo'],
+        'descripcion': articulo['descripcion'],
+        'cuerpo': articulo['cuerpo'],
+        'autor': articulo['autor'],
+        'fecha': articulo['fecha'],
+        'comentarios': articulo['comentarios']
+    }}), 200
 
 if __name__ == '__main__':
     HOST = '0.0.0.0'
